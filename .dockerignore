@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!baristai/
+!baristai/*.py
+!baristai/static/
+!baristai/static/*.html
+!baristai/static/*.css
+!baristai/static/*.js
+!baristai/static/*.svg
+!demo_shots.csv
+baristai/**/__pycache__
+baristai/**/*.pyc
