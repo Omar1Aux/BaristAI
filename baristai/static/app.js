@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const fmt = (n, digits = 2) => (n == null ? "—" : n.toFixed(digits));
 const channels = [
   ["pressure", "#006f5b"],
-  ["temp", "#c35522"],
+  ["temp", "#a7451b"],
 ];
 const picker = $("recording"),
   seek = $("seek"),
@@ -43,6 +43,7 @@ function trace(parent, samples, key, color, x, y, width = 2.5) {
     stroke: color,
     fill: "none",
     "stroke-width": width,
+    "stroke-dasharray": parent.id === "chart" && key === "temp" ? "7 4" : "none",
     "stroke-linejoin": "round",
   });
 }
@@ -84,7 +85,7 @@ function chart() {
     svg(
       canvas,
       "text",
-      { x: cx, y: cy, fill: color, "font-size": 11, "text-anchor": anchor },
+      { x: cx, y: cy, fill: color, "font-size": 12, "text-anchor": anchor },
       label,
     );
   let start;
@@ -214,9 +215,8 @@ function render() {
   );
   const inactive = f?.state === "non_brew",
     brewing = f?.state === "brewing";
-  $("label").textContent =
-    r?.label ??
-    (inactive ? "No extraction" : brewing ? "Brewing" : "Waiting for brew");
+  const label = r?.label ?? (inactive ? "No extraction" : brewing ? "Brewing" : "Waiting for brew");
+  if ($("label").textContent !== label) $("label").textContent = label;
   $("details").textContent = r
     ? r.feedback.join(" ")
     : inactive
@@ -339,7 +339,8 @@ function connect() {
     }
     frames.push(frame);
     position = frames.length - 1;
-    $("status").textContent = live ? "Receiving" : "Replaying";
+    const streamingStatus = live ? "Receiving" : "Replaying";
+    if ($("status").textContent !== streamingStatus) $("status").textContent = streamingStatus;
     if (live) {
       clearTimeout(stale);
       stale = setTimeout(() => {
@@ -360,7 +361,10 @@ function connect() {
     if (version !== ticket) return;
     if (source.readyState === EventSource.CLOSED)
       fail("Stream unavailable. Reopen the session or try again.");
-    else $("status").textContent = "Reconnecting";
+    else {
+      clearTimeout(stale);
+      $("status").textContent = "Reconnecting";
+    }
   };
 }
 function pause() {
@@ -402,7 +406,7 @@ function mode(useLive) {
   picker.replaceChildren();
   clear();
   $("library").setAttribute("aria-pressed", String(!live));
-  $("live").setAttribute("aria-pressed", String(live));
+  if (catalog.capture) $("live").setAttribute("aria-pressed", String(live));
   $("speed").hidden = live;
   $("source").textContent = live
     ? "Local capture"
@@ -432,6 +436,7 @@ $("library").onclick = () => mode(false);
 $("live").onclick = () => mode(true);
 $("data").ontoggle = logRows;
 seek.oninput = () => {
+  if (!frames.length) return;
   pause();
   position = Number(seek.value);
   if (frames[position].final) play.textContent = live ? "Reload" : "▶  Replay";
@@ -448,17 +453,24 @@ $("chart").onpointermove = (event) => {
   $("tooltip").textContent = describe(nearest);
   $("tooltip").hidden = false;
 };
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") $("tooltip").hidden = true;
+});
 $("chart").onpointerleave = () => {
   $("tooltip").hidden = true;
 };
 new ResizeObserver(chart).observe($("chart"));
-window.addEventListener("pagehide", stop);
+window.addEventListener("pagehide", () => { if (source) pause(); else stop(); });
 $("library").disabled = $("live").disabled = $("reset").disabled = true;
 request("/api/process_ids")
   .then((data) => {
     catalog = data;
     $("library").disabled = $("live").disabled = $("reset").disabled = false;
-    if (!data.capture) $("live").textContent = "Live setup";
+    if (!data.capture) {
+      $("live").textContent = "Live setup";
+      $("live").removeAttribute("aria-pressed");
+      $("live").setAttribute("aria-haspopup", "dialog");
+    }
     mode(false);
   })
   .catch((err) => fail(err.message));

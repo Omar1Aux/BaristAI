@@ -67,11 +67,15 @@ def test_replay(page, site):
     expect(page.locator("#duration")).to_have_text("34.0")
     page.locator("#seek").press("Home")
     expect(page.locator("#points")).to_have_text("—")
+    page.locator("#seek").press("ArrowRight")
+    expect(page.locator("#seek")).to_have_value("1")
+    expect(page.locator("#phase")).to_contain_text("Sample 2")
     page.locator("#reset").click()
     expect(page.locator("#points")).to_have_text("50")
     page.locator("#live").click()
     expect(page.locator("#help")).to_be_visible()
     page.keyboard.press("Escape")
+    expect(page.locator("#live")).to_be_focused()
     page.locator("h1").click()
     for width in [768, 375, 320]:
         page.set_viewport_size({"width": width, "height": 820})
@@ -80,6 +84,12 @@ def test_replay(page, site):
             page.screenshot(path=Path("docs/mobile.png"), full_page=True)
     page.locator("summary").click()
     expect(page.locator("tbody tr")).to_have_count(53)
+    page.locator("summary").focus()
+    page.keyboard.press("Tab")
+    log = page.get_by_role("region", name="Sensor readings")
+    expect(log).to_be_focused()
+    assert log.evaluate("e => e.scrollHeight > e.clientHeight")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors
 
 

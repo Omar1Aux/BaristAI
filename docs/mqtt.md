@@ -7,7 +7,7 @@ them to the dashboard as ordered server-sent events.
 
 ## Local walkthrough
 
-Run `uv sync --frozen --extra iot` from the project root and activate the
+Run `uv sync --locked --extra iot` from the project root and activate the
 environment in each terminal. Use `.\.venv\Scripts\Activate.ps1` on PowerShell
 or `source .venv/bin/activate` in Bash.
 
@@ -99,6 +99,10 @@ restart with the same client ID and check the API count. Broker redelivery
 depends on retained session state. Keep a producer-side copy for recovery.
 
 ## Loopback integration test
+
+For the full development suite, restore the analytics and browser groups with
+`uv sync --locked --all-extras --group browser`. The smaller IoT environment
+supports the broker tests below.
 
 With an isolated anonymous test broker on loopback, set
 `$env:BARISTAI_TEST_MQTT_PORT = "1883"` in PowerShell, then run

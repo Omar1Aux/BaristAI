@@ -14,11 +14,11 @@
         <div class="brand">
           <img alt="" src="/static/mark.svg" width="36" height="36" />BaristAI
         </div>
-        <div class="modes" aria-label="Data source">
+        <div class="modes" role="group" aria-label="Data source">
           <button id="library" aria-pressed="true">Replay</button>
           <button id="live" aria-pressed="false">Live sessions</button>
         </div>
-        <button id="guide" class="guide">
+        <button id="guide" class="guide" aria-haspopup="dialog">
           <span aria-hidden="true">?</span> Guide
         </button>
       </div>
@@ -114,7 +114,7 @@
             <span id="status" role="status">Loading</span>
           </div>
           <div class="legend">
-            <span>Pressure (bar)</span><span>Temperature (°C)</span
+            <span>Pressure (bar, left)</span><span>Temperature (°C, right)</span
             ><span>Brewing</span>
           </div>
           <div class="plot">
@@ -123,7 +123,7 @@
               role="img"
               aria-label="Sensor readings over elapsed seconds. Use the slider below to inspect samples."
             ></svg>
-            <output id="tooltip" hidden></output>
+            <span id="tooltip" aria-hidden="true" hidden></span>
           </div>
           <input
             id="seek"
@@ -157,14 +157,14 @@
             <div id="points">—</div>
           </div>
           <div class="scale">Target adherence · out of 100</div>
-          <h3 id="label">Waiting</h3>
+          <h3 id="label" aria-live="polite">Waiting</h3>
           <p id="details"></p>
         </section>
       </div>
       <details id="data">
         <summary>Reading log <span id="count"></span></summary>
-        <div class="scroll">
-          <table>
+        <div class="scroll" role="region" aria-label="Sensor readings" tabindex="0">
+          <table aria-label="Samples in reverse chronological order">
             <thead>
               <tr>
                 <th>Seq</th>

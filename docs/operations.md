@@ -13,9 +13,18 @@ Python 3.11 and 3.12 are the test targets. Use the repository root as the workin
 
 The application reads process environment variables directly. It does not auto-load .env files. Use the [MQTT guide](mqtt.md) for bridge variables. Keep localhost and 127.0.0.1 as the hostnames. CORS is disabled. Browser reads do not require a token, including when a private source is selected. Keep the host trusted and do not forward its port.
 
+## Python image policy
+
+Both Docker stages inherit from one Python 3.12 slim base. Dependabot may
+propose patch updates. Changes to the Python minor or major version require
+a deliberate update to the tested runtime, the lockfile and CI. The Python
+package metadata permits 3.11 through 3.14. CI verifies 3.11 on Windows and
+3.12 on Linux. Avoid claiming support from the version bounds alone.
+Use `docker compose build --pull` to refresh the moving base image.
+
 ## HTTP interface
 
-All endpoints except the root and static assets return JSON or server-sent events. Paths below omit the local origin. Example replay request and response inspection on Windows or Linux with curl:
+All endpoints except the root and static assets return JSON or server-sent events. Paths below omit the local origin. Example replay request and response inspection on Windows or Linux with curl. In Windows PowerShell, use `curl.exe` to avoid its legacy alias.
 
 ```sh
 curl -N "http://127.0.0.1:5000/api/process/101/stream?speed=8&after=30"

@@ -7,7 +7,7 @@
   --muted: #57706a;
   --line: #dce4df;
   --lime: #c6ef92;
-  --amber: #c35522;
+  --amber: #a7451b;
   --paper: #f4f6f2;
 }
 body {
@@ -77,7 +77,7 @@ select:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #e39442;
+  outline: 3px solid #00584b;
   outline-offset: 3px;
 }
 .top button {
@@ -85,6 +85,9 @@ select:disabled {
   background: transparent;
   border: 0;
   font-size: 14px;
+}
+.top button:focus-visible {
+  outline-color: var(--lime);
 }
 .top button:hover,
 .top button[aria-pressed="true"] {
@@ -278,7 +281,7 @@ footer,
   border-radius: 2px;
 }
 .legend span:nth-child(2):before {
-  background: var(--amber);
+  background: repeating-linear-gradient(to right, var(--amber) 0 5px, transparent 5px 8px);
 }
 .legend span:last-child:before {
   width: 12px;
@@ -307,9 +310,10 @@ footer,
   pointer-events: none;
 }
 #seek {
+  min-height: 28px;
   accent-color: var(--green);
   width: 100%;
-  margin: 12px 0 4px;
+  margin: 6px 0 0;
   cursor: pointer;
 }
 #phase {
@@ -379,7 +383,8 @@ summary {
   cursor: pointer;
   font-weight: 620;
 }
-summary:focus-visible {
+summary:focus-visible,
+.scroll:focus-visible {
   outline-offset: -4px;
 }
 #count {
@@ -581,8 +586,8 @@ dialog p {
     height: 182px;
   }
   .legend {
-    font-size: 11px;
-    gap: 6px;
+    font-size: 12px;
+    gap: 6px 12px;
   }
   .legend span:before {
     width: 10px;
@@ -593,7 +598,7 @@ dialog p {
   }
   .caption,
   footer {
-    font-size: 11px;
+    font-size: 12px;
   }
   footer {
     flex-direction: column;
@@ -604,6 +609,7 @@ dialog p {
   }
   #tooltip {
     left: 10px;
+    max-width: calc(100% - 20px);
     font-size: 11px;
   }
 }
